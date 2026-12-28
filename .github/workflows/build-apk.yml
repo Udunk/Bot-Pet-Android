@@ -1,4 +1,3 @@
-
 name: Build Android APK
 
 on:
@@ -24,8 +23,20 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Extract Android project
+        run: |
+          unzip -q Bot-Pet-Android-Cloud-Build-1.zip -d android-source
+          GRADLEW=$(find android-source -type f -name gradlew -print -quit)
+          if [ -z "$GRADLEW" ]; then
+            echo "Cannot find gradlew in ZIP"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$GRADLEW")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
       - name: Build APK
         run: |
+          cd "$PROJECT_DIR"
           chmod +x gradlew
           ./gradlew assembleDebug
 
@@ -33,5 +44,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: BotPet-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: android-source/**/app/build/outputs/apk/debug/*.apk
+
 
