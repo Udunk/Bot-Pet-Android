@@ -1,10 +1,9 @@
-
-name: Build Bot Pet APK
+name: Build Android APK
 
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [ main ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,9 +11,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Java
@@ -28,18 +26,16 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract Android project
-        run: |
-          unzip -q Bot-Pet-Android-Cloud-Build-1.zip -d source
-          test -f source/BotPetOverlay/settings.gradle
+      - name: Extract project
+        run: unzip -q Bot-Pet-Android-Cute-Edition.zip -d source
 
       - name: Build APK
-        run: gradle -p source/BotPetOverlay assembleDebug
+        working-directory: source/BotPetOverlay
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Bot-Pet-APK
+          name: Bot-Pet-debug-apk
           path: source/BotPetOverlay/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
 
