@@ -1,10 +1,13 @@
-name: Build Android APK
+
+name: Build Bot Pet APK
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -22,28 +25,21 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Extract Android project
         run: |
-          unzip -q Bot-Pet-Android-Cloud-Build-1.zip -d android-source
-          GRADLEW=$(find android-source -type f -name gradlew -print -quit)
-          if [ -z "$GRADLEW" ]; then
-            echo "Cannot find gradlew in ZIP"
-            exit 1
-          fi
-          PROJECT_DIR=$(dirname "$GRADLEW")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          unzip -q Bot-Pet-Android-Cloud-Build-1.zip -d source
+          test -f source/BotPetOverlay/settings.gradle
 
       - name: Build APK
-        run: |
-          cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        run: gradle -p source/BotPetOverlay assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: BotPet-APK
-          path: android-source/**/app/build/outputs/apk/debug/*.apk
-
+          name: Bot-Pet-APK
+          path: source/BotPetOverlay/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
 
